@@ -5,13 +5,11 @@
   var MAX_GRID = 6;
   var MAX_CELL = 1080; // px, width of one cell at most
 
-  // 1 -> 1x1, 2 -> side by side, 3-4 -> 2x2, 5-6 -> 2 rows x 3 columns, more -> no grid.
+  // Always two rows: 2 -> 2x1, 3-4 -> 2x2, 5-6 -> 2x3. One image stays as it is. More than 6 -> no grid.
   function gridShape(n) {
     if (n < 1 || n > MAX_GRID) return null;
     if (n === 1) return { rows: 1, cols: 1 };
-    if (n === 2) return { rows: 1, cols: 2 };
-    if (n <= 4) return { rows: 2, cols: 2 };
-    return { rows: 2, cols: 3 };
+    return { rows: 2, cols: Math.ceil(n / 2) };
   }
 
   // Cell (row, col) of image i. "rows" fills across then down; "cols" fills down then across.
@@ -82,8 +80,8 @@
     if (!s) return null;
     var cells = s.rows * s.cols;
     var empty = cells - n;
-    var name = s.rows === 1 && s.cols === 1 ? 'a single image'
-      : s.rows === 1 ? 'side by side'
+    var name = s.rows === 1 ? 'a single image'
+      : s.cols === 1 ? 'one above the other'
       : s.rows + ' rows × ' + s.cols + ' columns';
     return n + (n === 1 ? ' image' : ' images') + ' → ' + name +
       (empty ? ', ' + empty + ' empty white cell' + (empty > 1 ? 's' : '') : '');

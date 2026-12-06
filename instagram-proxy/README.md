@@ -64,16 +64,18 @@ Either:
 
 ## Using it
 
-Paste a post link and tap **Get images**. Then either download them (ZIP, one by one,
-or "Save to Photos" on phones) or make one grid picture:
+Paste a post link and tap **Get images**. Then pick one:
+
+- **Download all as ZIP**, or
+- **Join into a grid**: always two rows on a white background.
 
 | Images ticked | Grid |
 |---|---|
 | 1 | the image itself |
-| 2 | side by side |
+| 2 | one above the other |
 | 3–4 | 2 × 2 (empty cell stays white) |
-| 5–6 | 2 rows × 3 columns |
-| 7+ | no grid, downloads only (untick some to get back to 6) |
+| 5–6 | 2 rows × 3 columns (empty cell stays white) |
+| 7+ | no grid, ZIP only (untick some to get back to 6) |
 
 If Instagram refuses a post, you can still add pictures from your device (or drop or
 paste them onto the page) and make the grid from those.

@@ -209,16 +209,7 @@
         label.appendChild(badge);
       }
 
-      var tools = document.createElement('div');
-      tools.className = 'tools';
-      tools.append(
-        tool('◀', 'Move earlier', idx === 0, function () { move(idx, -1); }),
-        tool('▶', 'Move later', idx === state.items.length - 1, function () { move(idx, 1); }),
-        tool('⬇', 'Download this one', false, function () { downloadOne(it, idx); }),
-        tool('✕', 'Remove', false, function () { remove(idx); })
-      );
-
-      li.append(label, tools);
+      li.appendChild(label);
       list.appendChild(li);
     });
 
@@ -227,41 +218,7 @@
     updateOptions();
   }
 
-  function tool(text, title, disabled, onClick) {
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'tool';
-    b.textContent = text;
-    b.title = title;
-    b.setAttribute('aria-label', title);
-    b.disabled = disabled;
-    b.addEventListener('click', onClick);
-    return b;
-  }
-
-  function move(idx, dir) {
-    var j = idx + dir;
-    if (j < 0 || j >= state.items.length) return;
-    var tmp = state.items[idx];
-    state.items[idx] = state.items[j];
-    state.items[j] = tmp;
-    render();
-  }
-
-  function remove(idx) {
-    var it = state.items.splice(idx, 1)[0];
-    URL.revokeObjectURL(it.url);
-    if (!state.items.length) state.post = null;
-    render();
-  }
-
   // ---------------------------------------------------------- options
-
-  var canShareFiles = (function () {
-    try {
-      return !!(navigator.canShare && navigator.canShare({ files: [new File([new Blob(['x'], { type: 'image/jpeg' })], 'x.jpg', { type: 'image/jpeg' })] }));
-    } catch (e) { return false; }
-  })();
 
   function updateOptions() {
     var sel = selected();
@@ -270,18 +227,14 @@
 
     $('downloadInfo').textContent = none ? 'Tick at least one image.' : n + ' selected.';
     $('zipBtn').disabled = none;
-    $('eachBtn').disabled = none;
-    $('shareBtn').hidden = !canShareFiles;
-    $('shareBtn').disabled = none;
 
     var desc = Grid.describe(n);
     var ok = !!desc;
     $('gridControls').hidden = !ok;
     $('gridCard').classList.toggle('disabled', !ok);
     if (none) $('gridInfo').textContent = 'Tick at least one image.';
-    else if (!ok) $('gridInfo').textContent = 'A grid can hold up to ' + Grid.MAX_GRID + ' images. ' + n + ' are selected: untick some, or download them individually.';
+    else if (!ok) $('gridInfo').textContent = 'A grid can hold up to ' + Grid.MAX_GRID + ' images. ' + n + ' are ticked: untick some, or download them as a ZIP.';
     else $('gridInfo').textContent = desc + '.';
-    $('gridShareBtn').hidden = !canShareFiles;
     if (ok) scheduleDraw();
   }
 
@@ -293,7 +246,7 @@
   }
 
   function gridOptions() {
-    return { order: $('order').value, fit: $('fit').value, gap: +$('gap').value };
+    return { order: 'rows', fit: 'contain', gap: 0 };
   }
 
   function drawGrid() {
@@ -328,11 +281,6 @@
       } catch (e) { /* fall back to the cover picture */ }
     }
     return { blob: item.blob, name: item.fileName && !state.post ? item.fileName : fileNameFor(item, index) };
-  }
-
-  async function downloadOne(item, idx) {
-    var f = await fileFor(item, idx);
-    saveBlob(f.blob, f.name);
   }
 
   async function selectedFiles() {
@@ -375,24 +323,10 @@
     saveBlob(Zip.makeZip(entries), baseName() + '.zip');
   }
 
-  async function downloadEach() {
-    var files = uniqueNames(await selectedFiles());
-    for (var i = 0; i < files.length; i++) {
-      saveBlob(files[i].blob, files[i].name);
-      await new Promise(function (r) { setTimeout(r, 450); });
-    }
-    if (files.length > 1) setStatus('Started ' + files.length + ' downloads. If only one arrived, allow "multiple downloads" for this site in your browser, or use the ZIP button.', 'ok');
-  }
-
-  async function shareFiles(files) {
-    var list = files.map(function (f) { return new File([f.blob], f.name, { type: f.blob.type || 'image/jpeg' }); });
-    await navigator.share({ files: list });
-  }
-
   function gridBlob() {
     var lay = drawGrid();
     if (!lay) return Promise.reject(new Error('Select 1 to ' + Grid.MAX_GRID + ' images for a grid.'));
-    var type = $('format').value;
+    var type = 'image/jpeg';
     return new Promise(function (resolve, reject) {
       $('gridCanvas').toBlob(function (b) { b ? resolve(b) : reject(new Error('Could not create the image.')); }, type, 0.92);
     });
@@ -427,11 +361,6 @@
     e.target.value = '';
   });
 
-  $('selectAll').addEventListener('click', function () {
-    var all = state.items.every(function (i) { return i.selected; });
-    state.items.forEach(function (i) { i.selected = !all; });
-    render();
-  });
   $('clearAll').addEventListener('click', function () {
     clearItems();
     state.post = null;
@@ -441,21 +370,8 @@
   });
 
   $('zipBtn').addEventListener('click', function () { withBusy(this, downloadZip); });
-  $('eachBtn').addEventListener('click', function () { withBusy(this, downloadEach); });
-  $('shareBtn').addEventListener('click', function () {
-    withBusy(this, async function () { await shareFiles(await selectedFiles()); });
-  });
   $('gridBtn').addEventListener('click', function () {
     withBusy(this, async function () { var b = await gridBlob(); saveBlob(b, gridName(b)); });
-  });
-  $('gridShareBtn').addEventListener('click', function () {
-    withBusy(this, async function () { var b = await gridBlob(); await shareFiles([{ blob: b, name: gridName(b) }]); });
-  });
-
-  ['order', 'fit', 'format'].forEach(function (id) { $(id).addEventListener('change', scheduleDraw); });
-  $('gap').addEventListener('input', function () {
-    $('gapOut').textContent = this.value + ' px';
-    scheduleDraw();
   });
 
   // Settings

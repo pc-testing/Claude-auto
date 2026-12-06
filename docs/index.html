@@ -35,57 +35,27 @@
   <section id="results" hidden>
     <div class="section-head">
       <h2 id="resultsTitle">Images</h2>
-      <div class="small-actions">
-        <button type="button" class="ghost small" id="selectAll">Select all</button>
-        <button type="button" class="ghost small" id="clearAll">Clear</button>
-      </div>
+      <button type="button" class="ghost small" id="clearAll">Clear</button>
     </div>
-    <p class="hint">Tick the images you want. Use the arrows to change their order.</p>
+    <p class="hint">Untick any image you don't want.</p>
     <ol id="items" class="items"></ol>
 
     <div class="options">
       <article class="card option">
-        <h3>1. Download images</h3>
+        <h3>Download all</h3>
         <p class="hint" id="downloadInfo"></p>
         <div class="buttons">
           <button type="button" id="zipBtn">Download all as ZIP</button>
-          <button type="button" id="eachBtn" class="secondary">Download one by one</button>
-          <button type="button" id="shareBtn" class="secondary" hidden>Save to Photos / Share</button>
         </div>
       </article>
 
       <article class="card option" id="gridCard">
-        <h3>2. One grid image</h3>
+        <h3>Join into a grid</h3>
         <p class="hint" id="gridInfo"></p>
         <div id="gridControls">
-          <div class="controls">
-            <label>Order
-              <select id="order">
-                <option value="rows">Across, then down</option>
-                <option value="cols">Down, then across</option>
-              </select>
-            </label>
-            <label>Fit
-              <select id="fit">
-                <option value="contain">Whole image</option>
-                <option value="cover">Fill cell (crops edges)</option>
-              </select>
-            </label>
-            <label>Gap
-              <input id="gap" type="range" min="0" max="60" step="2" value="0">
-              <output id="gapOut">0 px</output>
-            </label>
-            <label>Format
-              <select id="format">
-                <option value="image/jpeg">JPG</option>
-                <option value="image/png">PNG</option>
-              </select>
-            </label>
-          </div>
           <div class="preview-wrap"><canvas id="gridCanvas" width="10" height="10" aria-label="Grid preview"></canvas></div>
           <div class="buttons">
             <button type="button" id="gridBtn">Download grid image</button>
-            <button type="button" id="gridShareBtn" class="secondary" hidden>Save to Photos / Share</button>
           </div>
         </div>
       </article>

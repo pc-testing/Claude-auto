@@ -85,7 +85,6 @@ details summary { cursor: pointer; font-weight: 600; }
 #attempts summary { font-weight: 500; }
 
 .section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.small-actions { display: flex; gap: 6px; }
 
 .items {
   list-style: none;
@@ -106,20 +105,10 @@ details summary { cursor: pointer; font-weight: 600; }
   border-radius: 999px; padding: 2px 8px;
 }
 .thumb .badge { top: auto; bottom: 8px; }
-.tools { display: flex; border-top: 1px solid var(--line); }
-.tool {
-  flex: 1; border: 0; border-radius: 0; background: transparent; color: var(--text);
-  padding: 8px 0; font-size: 0.95rem;
-}
-.tool + .tool { border-left: 1px solid var(--line); }
-
+.tool + 
 .options { display: grid; grid-template-columns: 1fr; gap: 0; }
 .option.disabled h3 { color: var(--muted); }
 .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 12px; }
-.controls label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--muted); }
-.controls input[type=range] { width: 100%; }
-.controls output { font-size: 0.8rem; }
 .preview-wrap {
   margin-top: 14px; padding: 10px; border-radius: 10px;
   background: repeating-conic-gradient(var(--line) 0 25%, transparent 0 50%) 0 0 / 16px 16px;
