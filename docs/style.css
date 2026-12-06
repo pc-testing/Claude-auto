@@ -105,7 +105,6 @@ details summary { cursor: pointer; font-weight: 600; }
   border-radius: 999px; padding: 2px 8px;
 }
 .thumb .badge { top: auto; bottom: 8px; }
-.tool + 
 .options { display: grid; grid-template-columns: 1fr; gap: 0; }
 .option.disabled h3 { color: var(--muted); }
 .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
