@@ -1,0 +1,7 @@
+name = "insta-grab-proxy"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+# Only let your own page use the proxy. Change this if your page lives elsewhere.
+ALLOWED_ORIGINS = "https://pc-testing.github.io"

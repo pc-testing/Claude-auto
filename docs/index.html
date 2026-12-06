@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insta grab: download Instagram post images</title>
+<meta name="description" content="Paste an Instagram post link, download its images, or join them into one grid image.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111'/%3E%3Crect x='6' y='6' width='9' height='9' rx='2' fill='%23fff'/%3E%3Crect x='17' y='6' width='9' height='9' rx='2' fill='%23fff'/%3E%3Crect x='6' y='17' width='9' height='9' rx='2' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Insta grab</h1>
+    <p class="sub">Paste an Instagram post link. Download the images, or join them into one grid picture.</p>
+  </header>
+
+  <form id="fetchForm" class="card" autocomplete="off">
+    <label for="link" class="visually-hidden">Instagram post link</label>
+    <div class="row">
+      <input id="link" type="url" inputmode="url" placeholder="https://www.instagram.com/p/…" required>
+      <button type="button" id="pasteBtn" class="ghost" title="Paste from clipboard">Paste</button>
+      <button type="submit" id="fetchBtn">Get images</button>
+    </div>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <details id="attempts" hidden><summary>What the proxy tried</summary><ul></ul></details>
+    <p class="hint">
+      No link, or Instagram refuses? <label class="linklike" for="fileInput">Add images from your device</label>
+      or drop them anywhere on this page.
+      <input id="fileInput" type="file" accept="image/*" multiple hidden>
+    </p>
+  </form>
+
+  <section id="results" hidden>
+    <div class="section-head">
+      <h2 id="resultsTitle">Images</h2>
+      <div class="small-actions">
+        <button type="button" class="ghost small" id="selectAll">Select all</button>
+        <button type="button" class="ghost small" id="clearAll">Clear</button>
+      </div>
+    </div>
+    <p class="hint">Tick the images you want. Use the arrows to change their order.</p>
+    <ol id="items" class="items"></ol>
+
+    <div class="options">
+      <article class="card option">
+        <h3>1. Download images</h3>
+        <p class="hint" id="downloadInfo"></p>
+        <div class="buttons">
+          <button type="button" id="zipBtn">Download all as ZIP</button>
+          <button type="button" id="eachBtn" class="secondary">Download one by one</button>
+          <button type="button" id="shareBtn" class="secondary" hidden>Save to Photos / Share</button>
+        </div>
+      </article>
+
+      <article class="card option" id="gridCard">
+        <h3>2. One grid image</h3>
+        <p class="hint" id="gridInfo"></p>
+        <div id="gridControls">
+          <div class="controls">
+            <label>Order
+              <select id="order">
+                <option value="rows">Across, then down</option>
+                <option value="cols">Down, then across</option>
+              </select>
+            </label>
+            <label>Fit
+              <select id="fit">
+                <option value="contain">Whole image</option>
+                <option value="cover">Fill cell (crops edges)</option>
+              </select>
+            </label>
+            <label>Gap
+              <input id="gap" type="range" min="0" max="60" step="2" value="0">
+              <output id="gapOut">0 px</output>
+            </label>
+            <label>Format
+              <select id="format">
+                <option value="image/jpeg">JPG</option>
+                <option value="image/png">PNG</option>
+              </select>
+            </label>
+          </div>
+          <div class="preview-wrap"><canvas id="gridCanvas" width="10" height="10" aria-label="Grid preview"></canvas></div>
+          <div class="buttons">
+            <button type="button" id="gridBtn">Download grid image</button>
+            <button type="button" id="gridShareBtn" class="secondary" hidden>Save to Photos / Share</button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <details class="card setup" id="setup">
+    <summary>Settings</summary>
+    <p class="hint">
+      Instagram does not let other websites read its posts, so this page asks a small proxy that you run
+      for free on Cloudflare. Paste its address here once. It is saved in this browser.
+    </p>
+    <div class="row">
+      <input id="proxyUrl" type="url" placeholder="https://insta-grab-proxy.yourname.workers.dev">
+      <button type="button" id="saveProxy">Save</button>
+      <button type="button" id="testProxy" class="ghost">Test</button>
+    </div>
+    <p id="proxyStatus" class="status"></p>
+    <p class="hint">Setup steps: <a href="https://github.com/pc-testing/Claude-auto/blob/main/instagram-proxy/README.md" target="_blank" rel="noopener">instagram-proxy/README.md</a></p>
+  </details>
+
+  <footer>
+    For saving posts you are allowed to save. Images are joined in your browser; nothing is uploaded.
+  </footer>
+</main>
+
+<div id="dropOverlay" hidden><div>Drop images to add them</div></div>
+
+<script src="config.js"></script>
+<script src="zip.js"></script>
+<script src="grid.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

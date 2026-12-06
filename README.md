@@ -1,5 +1,10 @@
 # Pixel Arcade (Android)
 
+> Also in this repo: **Insta grab**, a small web page that downloads the images of an
+> Instagram post or joins them into one grid picture. It lives in [`docs/`](docs)
+> (served by GitHub Pages) with its proxy in [`instagram-proxy/`](instagram-proxy).
+> Setup: [instagram-proxy/README.md](instagram-proxy/README.md).
+
 Fourteen small offline games in one Android app, all in the same minimal
 grey-pixel style as the game Chrome shows when you're offline. No internet,
 no ads, no accounts.
