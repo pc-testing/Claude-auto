@@ -2,12 +2,14 @@
 (function (root) {
   'use strict';
 
-  var MAX_GRID = 6;
   var MAX_CELL = 1080; // px, width of one cell at most
+  // Keep the whole picture within what phone browsers can draw and save.
+  var MAX_SIDE = 16000;
+  var MAX_AREA = 16000000;
 
-  // Always two rows: 2 -> 2x1, 3-4 -> 2x2, 5-6 -> 2x3. One image stays as it is. More than 6 -> no grid.
+  // Always two rows: 2 -> 2x1, 3-4 -> 2x2, 5-6 -> 2x3, 7-8 -> 2x4, and so on. One image stays as it is.
   function gridShape(n) {
-    if (n < 1 || n > MAX_GRID) return null;
+    if (n < 1) return null;
     if (n === 1) return { rows: 1, cols: 1 };
     return { rows: 2, cols: Math.ceil(n / 2) };
   }
@@ -19,22 +21,28 @@
   }
 
   // Cell size: as wide as the widest image (capped), as tall as the tallest aspect ratio needs.
-  function cellSize(sizes) {
+  function cellSize(sizes, shape) {
     var w = 0;
     var ratio = 0;
     sizes.forEach(function (s) {
       w = Math.max(w, s.width);
       ratio = Math.max(ratio, s.height / s.width);
     });
+    ratio = ratio || 1;
     w = Math.min(Math.max(w, 1), MAX_CELL);
-    return { width: Math.round(w), height: Math.round(w * (ratio || 1)) };
+    if (shape) {
+      // Shrink cells when there are many images.
+      w = Math.min(w, MAX_SIDE / shape.cols, MAX_SIDE / (shape.rows * ratio),
+        Math.sqrt(MAX_AREA / (shape.cols * shape.rows * ratio)));
+    }
+    return { width: Math.round(w), height: Math.round(w * ratio) };
   }
 
   function layout(sizes, opts) {
     opts = opts || {};
     var shape = gridShape(sizes.length);
     if (!shape) return null;
-    var cell = cellSize(sizes);
+    var cell = cellSize(sizes, shape);
     var gap = Math.max(0, Math.round(opts.gap || 0));
     var width = shape.cols * cell.width + (shape.cols + 1) * gap;
     var height = shape.rows * cell.height + (shape.rows + 1) * gap;
@@ -87,7 +95,7 @@
       (empty ? ', ' + empty + ' empty white cell' + (empty > 1 ? 's' : '') : '');
   }
 
-  var api = { MAX_GRID: MAX_GRID, gridShape: gridShape, cellOf: cellOf, layout: layout, draw: draw, describe: describe };
+  var api = { gridShape: gridShape, cellOf: cellOf, layout: layout, draw: draw, describe: describe };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Grid = api;
 })(this);

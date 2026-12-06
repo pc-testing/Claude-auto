@@ -232,9 +232,7 @@
     var ok = !!desc;
     $('gridControls').hidden = !ok;
     $('gridCard').classList.toggle('disabled', !ok);
-    if (none) $('gridInfo').textContent = 'Tick at least one image.';
-    else if (!ok) $('gridInfo').textContent = 'A grid can hold up to ' + Grid.MAX_GRID + ' images. ' + n + ' are ticked: untick some, or download them as a ZIP.';
-    else $('gridInfo').textContent = desc + '.';
+    $('gridInfo').textContent = ok ? desc + '.' : 'Tick at least one image.';
     if (ok) scheduleDraw();
   }
 
@@ -325,7 +323,7 @@
 
   function gridBlob() {
     var lay = drawGrid();
-    if (!lay) return Promise.reject(new Error('Select 1 to ' + Grid.MAX_GRID + ' images for a grid.'));
+    if (!lay) return Promise.reject(new Error('Tick at least one image.'));
     var type = 'image/jpeg';
     return new Promise(function (resolve, reject) {
       $('gridCanvas').toBlob(function (b) { b ? resolve(b) : reject(new Error('Could not create the image.')); }, type, 0.92);

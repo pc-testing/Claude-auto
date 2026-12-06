@@ -75,7 +75,7 @@ Paste a post link and tap **Get images**. Then pick one:
 | 2 | one above the other |
 | 3–4 | 2 × 2 (empty cell stays white) |
 | 5–6 | 2 rows × 3 columns (empty cell stays white) |
-| 7+ | no grid, ZIP only (untick some to get back to 6) |
+| more | still 2 rows, one more column for every 2 images (big posts use smaller cells) |
 
 If Instagram refuses a post, you can still add pictures from your device (or drop or
 paste them onto the page) and make the grid from those.
