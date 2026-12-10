@@ -3,6 +3,10 @@ name: Build Pixel Arcade APK
 on:
   push:
     branches: [main]
+    # The Insta grab web page does not affect the APK.
+    paths-ignore:
+      - 'docs/**'
+      - 'instagram-proxy/**'
   workflow_dispatch:
 
 permissions:
