@@ -156,9 +156,12 @@ async function resolvePost(code, env) {
 
   if (!partial && ctx.pageHtml) {
     const og = ogImage(ctx.pageHtml);
-    if (og) partial = { shortcode: code, username: '', items: [og], partial: true, source: 'preview image' };
+    if (og) partial = { shortcode: code, username: '', caption: '', items: [og], partial: true, source: 'preview image' };
   }
-  if (partial) return { ...partial, attempts };
+  if (partial) {
+    if (!partial.caption && ctx.pageHtml) partial.caption = captionFromOg(ctx.pageHtml);
+    return { ...partial, attempts };
+  }
 
   throw httpError(
     loggedIn
@@ -273,11 +276,23 @@ async function fromEmbed(code) {
     return {
       shortcode: code,
       username: '',
+      caption: embedCaption(html),
       items: [{ type: 'image', image: decodeEntities(img[1]), width: null, height: null, video: null }],
       partial: true,
     };
   }
   return null;
+}
+
+function embedCaption(html) {
+  const m = html.match(/<div class="Caption">([\s\S]*?)<div class="CaptionComments"/);
+  if (!m) return '';
+  return decodeEntities(
+    m[1]
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<a[^>]*class="CaptionUsername"[^>]*>[\s\S]*?<\/a>/, '')
+      .replace(/<[^>]+>/g, ''),
+  ).trim();
 }
 
 // ------------------------------------------------------------- parsing
@@ -346,9 +361,27 @@ export function normalize(m, code) {
   return {
     shortcode: m.code || m.shortcode || code,
     username: m.user?.username || m.owner?.username || '',
+    caption: captionOf(m),
     items,
     partial,
   };
+}
+
+function captionOf(m) {
+  if (m.caption && typeof m.caption === 'object' && typeof m.caption.text === 'string') return m.caption.text;
+  if (typeof m.caption === 'string') return m.caption;
+  const edge = m.edge_media_to_caption?.edges?.[0]?.node?.text;
+  return typeof edge === 'string' ? edge : '';
+}
+
+// og:description looks like: 12 likes, 3 comments - user on March 1, 2026: "caption".
+export function captionFromOg(html) {
+  const m = html.match(/<meta[^>]+property="og:description"[^>]+content="([^"]*)"/) ||
+    html.match(/<meta[^>]+content="([^"]*)"[^>]+property="og:description"/);
+  if (!m) return '';
+  const text = decodeEntities(m[1]);
+  const q = text.match(/:\s*["\u201c]([\s\S]*)["\u201d]\.?\s*$/);
+  return q ? q[1] : '';
 }
 
 function itemOf(c) {
@@ -381,7 +414,10 @@ function ogImage(html) {
 }
 
 function decodeEntities(s) {
-  return s.replace(/&amp;/g, '&').replace(/&#x2F;/g, '/').replace(/&#039;/g, "'").replace(/&quot;/g, '"');
+  return s
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d))
+    .replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 }
 
 // --------------------------------------------------------- media proxy

@@ -136,7 +136,7 @@
       }));
 
       clearItems();
-      state.post = { shortcode: data.shortcode, username: data.username };
+      state.post = { shortcode: data.shortcode, username: data.username, caption: data.caption || '' };
       state.items = loaded;
       render();
 
@@ -194,6 +194,11 @@
       li.appendChild(label);
       list.appendChild(li);
     });
+
+    var caption = state.post && state.post.caption;
+    $('captionBox').hidden = !caption;
+    $('captionText').textContent = caption || '';
+    $('copyCaption').textContent = 'Copy text';
 
     $('resultsTitle').textContent = state.items.length + (state.items.length === 1 ? ' image' : ' images') +
       (state.post && state.post.username ? ' from @' + state.post.username : '');
@@ -347,6 +352,27 @@
   $('zipBtn').addEventListener('click', function () { withBusy(this, downloadZip); });
   $('gridBtn').addEventListener('click', function () {
     withBusy(this, async function () { var b = await gridBlob(); saveBlob(b, gridName(b)); });
+  });
+
+  $('copyCaption').addEventListener('click', async function () {
+    var btn = this;
+    var text = state.post && state.post.caption;
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (e) {
+      // Older browsers: select the text and copy it.
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e2) { /* ignore */ }
+      ta.remove();
+    }
+    btn.textContent = 'Copied ✓';
+    setTimeout(function () { btn.textContent = 'Copy text'; }, 2000);
   });
 
   // Settings

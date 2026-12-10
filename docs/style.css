@@ -104,6 +104,9 @@ details summary { cursor: pointer; font-weight: 600; }
   border-radius: 999px; padding: 2px 8px;
 }
 .thumb .badge { top: auto; bottom: 8px; }
+.caption { margin: 12px 0 0; }
+.caption h3 { margin: 0; }
+.caption-text { white-space: pre-wrap; word-break: break-word; margin: 10px 0 0; max-height: 14em; overflow: auto; }
 .options { display: grid; grid-template-columns: 1fr; gap: 0; }
 .option.disabled h3 { color: var(--muted); }
 .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
