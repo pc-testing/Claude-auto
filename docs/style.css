@@ -79,7 +79,6 @@ button:not(:disabled):active { transform: translateY(1px); }
 .status.error { color: var(--error); }
 .status.busy { color: var(--muted); }
 .hint { color: var(--muted); font-size: 0.9rem; margin: 10px 0 0; }
-.linklike { color: var(--text); text-decoration: underline; cursor: pointer; font-weight: 600; }
 details summary { cursor: pointer; font-weight: 600; }
 #attempts { margin-top: 8px; font-size: 0.85rem; color: var(--muted); }
 #attempts summary { font-weight: 500; }
@@ -118,11 +117,6 @@ details summary { cursor: pointer; font-weight: 600; }
 footer { color: var(--muted); font-size: 0.8rem; text-align: center; margin-top: 24px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
-#dropOverlay {
-  position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.55);
-  display: flex; align-items: center; justify-content: center; pointer-events: none;
-}
-#dropOverlay div { background: var(--card); color: var(--text); padding: 24px 32px; border-radius: var(--radius); font-weight: 700; border: 2px dashed var(--muted); }
 
 @media (min-width: 760px) {
   .options { grid-template-columns: 1fr 1.4fr; gap: 18px; align-items: start; }

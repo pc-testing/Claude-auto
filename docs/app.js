@@ -109,7 +109,7 @@
       return;
     }
     if (!proxyBase()) {
-      setStatus('Set up your proxy first: open Settings below and paste its address. Until then you can add images from your device.', 'error');
+      setStatus('Set up your proxy first: open Settings below and paste its address.', 'error');
       $('setup').open = true;
       return;
     }
@@ -152,28 +152,10 @@
     } catch (err) {
       var msg2 = err && err.message ? err.message : String(err);
       if (err instanceof TypeError) msg2 = 'Could not reach your proxy. Check its address in Settings. (' + msg2 + ')';
-      setStatus(msg2 + ' You can still add the images from your device.', 'error');
+      setStatus(msg2, 'error');
     } finally {
       btn.disabled = false;
     }
-  }
-
-  async function addFiles(fileList) {
-    var files = Array.prototype.filter.call(fileList, function (f) { return /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|gif)$/i.test(f.name); });
-    if (!files.length) return;
-    setStatus('Adding ' + files.length + ' image' + (files.length > 1 ? 's' : '') + '…', 'busy');
-    var added = 0;
-    var failed = 0;
-    for (var i = 0; i < files.length; i++) {
-      try {
-        state.items.push(await makeItem(files[i], { fileName: files[i].name }));
-        added++;
-      } catch (e) {
-        failed++;
-      }
-    }
-    render();
-    setStatus('Added ' + added + ' image' + (added === 1 ? '' : 's') + (failed ? '. ' + failed + ' could not be read (try JPG or PNG).' : '.'), failed ? 'warn' : 'ok');
   }
 
   // ----------------------------------------------------------- render
@@ -278,7 +260,7 @@
         return { blob: item.videoBlob, name: fileNameFor(item, index, 'video') };
       } catch (e) { /* fall back to the cover picture */ }
     }
-    return { blob: item.blob, name: item.fileName && !state.post ? item.fileName : fileNameFor(item, index) };
+    return { blob: item.blob, name: fileNameFor(item, index) };
   }
 
   async function selectedFiles() {
@@ -354,11 +336,6 @@
     }
   });
 
-  $('fileInput').addEventListener('change', function (e) {
-    addFiles(e.target.files);
-    e.target.value = '';
-  });
-
   $('clearAll').addEventListener('click', function () {
     clearItems();
     state.post = null;
@@ -400,32 +377,6 @@
     }
   });
 
-  // Drag and drop anywhere
-  var dragDepth = 0;
-  window.addEventListener('dragenter', function (e) {
-    if (!e.dataTransfer || Array.prototype.indexOf.call(e.dataTransfer.types, 'Files') < 0) return;
-    dragDepth++;
-    $('dropOverlay').hidden = false;
-  });
-  window.addEventListener('dragleave', function () {
-    dragDepth = Math.max(0, dragDepth - 1);
-    if (!dragDepth) $('dropOverlay').hidden = true;
-  });
-  window.addEventListener('dragover', function (e) { e.preventDefault(); });
-  window.addEventListener('drop', function (e) {
-    e.preventDefault();
-    dragDepth = 0;
-    $('dropOverlay').hidden = true;
-    if (e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
-  });
-
-  // Paste images straight into the page
-  window.addEventListener('paste', function (e) {
-    if (e.target && e.target.tagName === 'INPUT') return;
-    var files = Array.prototype.map.call(e.clipboardData ? e.clipboardData.items : [], function (i) { return i.kind === 'file' ? i.getAsFile() : null; }).filter(Boolean);
-    if (files.length) addFiles(files);
-  });
-
   // Open with ?url=<post link> to fetch right away.
   var startUrl = new URLSearchParams(location.search).get('url');
   if (startUrl) {
@@ -433,5 +384,5 @@
     fetchPost(startUrl);
   }
 
-  window.__instaGrab = { state: state, addFiles: addFiles, render: render };
+  window.__instaGrab = { state: state, render: render };
 })();
